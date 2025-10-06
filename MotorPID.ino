@@ -1,6 +1,4 @@
 void setMotor(int pinAIN1, int pinAIN2, int pinPWMA, double pwmValue) {
-  int duty = abs((int)pwmValue);
-  if (duty > 1023) duty = 1023; // Limit PWM
 
   if (pwmValue > 0) {
     digitalWrite(pinAIN1, LOW);
@@ -12,14 +10,13 @@ void setMotor(int pinAIN1, int pinAIN2, int pinPWMA, double pwmValue) {
     digitalWrite(pinAIN1, LOW);
     digitalWrite(pinAIN2, LOW);
   }
+  int duty = abs((int)pwmValue);
+  if (duty > 1023) duty = 200; // Limit PWM
+  if (duty < 60 && duty > 24) duty = 70;
   analogWrite(pinPWMA, duty);
 }
 
 void setDualMotors(int pinAIN1, int pinAIN2, int pinPWMA, int pinBIN1, int pinBIN2, int pinPWMB, double pwmValueA, double pwmValueB) {
-  int dutyA = abs((int)pwmValueA);
-  if (dutyA > 500) dutyA = 500; // Limit PWM
-  int dutyB = abs((int)pwmValueB);
-  if (dutyB > 500) dutyB = 500; // Limit PWM
 
   if (pwmValueA > 0) {
     digitalWrite(pinAIN1, LOW);
@@ -42,6 +39,13 @@ void setDualMotors(int pinAIN1, int pinAIN2, int pinPWMA, int pinBIN1, int pinBI
     digitalWrite(pinBIN1, LOW);
     digitalWrite(pinBIN2, LOW);
   }
+
+  int dutyA = abs((int)pwmValueA);
+  int dutyB = abs((int)pwmValueB);
+  if (dutyA > 1023) dutyA = 200; // Limit PWM
+  if (dutyA < 60 && dutyA > 24) dutyA = 70;
+  if (dutyB > 1023) dutyB = 200; // Limit PWM
+  if (dutyB < 60 && dutyB > 24) dutyB = 70;
 
   analogWrite(pinPWMA, dutyA);
   analogWrite(pinPWMB, dutyB);
@@ -68,7 +72,7 @@ void makeMotorZero() {
     double output = Kpe * error + Kie * integral + Kde * derivative;
     prevError = error;
 
-    if (abs(error) < 3){
+    if (abs(error) < 10) {
       turnMotorsOff();
       break;
     }
@@ -96,7 +100,7 @@ void makeMotorZero() {
     double output = Kpe * error + Kie * integral + Kde * derivative;
     prevError = error;
 
-    if (abs(error) < 3){
+    if (abs(error) < 10) {
       turnMotorsOff();
       break;
     }
@@ -124,7 +128,7 @@ void makeMotorZero() {
     double output = Kpe * error + Kie * integral + Kde * derivative;
     prevError = error;
 
-    if (abs(error) < 3){
+    if (abs(error) < 10) {
       turnMotorsOff();
       break;
     }

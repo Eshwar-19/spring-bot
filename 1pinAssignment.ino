@@ -11,6 +11,9 @@ void pinAssignment() {
   motor1.encoderValue = 0;
   motor2.encoderValue = 0;
   motor3.encoderValue = 0;
+  motor1.lastSavedCount = 0;
+  motor2.lastSavedCount = 0;
+  motor3.lastSavedCount = 0;
   
   // Motor Controls
   motor1.pinA  = 26;
