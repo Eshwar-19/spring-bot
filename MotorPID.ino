@@ -1,164 +1,252 @@
-void setMotor(int pinAIN1, int pinAIN2, int pinPWMA, double pwmValue) {
+// Initialize motor pins and interrupts
+void initMotor(Motor &motor) {
+  // Encoder setup
+  pinMode(motor.encoderPinA, INPUT_PULLUP);
+  pinMode(motor.encoderPinB, INPUT_PULLUP);
+
+  // Attach interrupts based on motor
+  if (&motor == &motor1) {
+    attachInterrupt(digitalPinToInterrupt(motor.encoderPinA), updateEncoder1A, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(motor.encoderPinB), updateEncoder1B, CHANGE);
+  } else if (&motor == &motor2) {
+    attachInterrupt(digitalPinToInterrupt(motor.encoderPinA), updateEncoder2A, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(motor.encoderPinB), updateEncoder2B, CHANGE);
+  } else if (&motor == &motor3) {
+    attachInterrupt(digitalPinToInterrupt(motor.encoderPinA), updateEncoder3A, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(motor.encoderPinB), updateEncoder3B, CHANGE);
+  }
+
+  // Motor pins
+  pinMode(motor.pinAIN1, OUTPUT);
+  pinMode(motor.pinAIN2, OUTPUT);
+  pinMode(motor.pinPWMA, OUTPUT);
+}
+
+// Move motor to target position
+void moveToPosition(Motor &motor, long targetPosition) {
+  long desiredPosition = targetPosition;
+
+  // Reset PID variables
+  motor.prevError = 0;
+  motor.integral = 0;
+  int prevOutput = 0;
+
+  int count = 0;
+
+  // Control loop - runs until position is settled
+  while (true) {
+    // PID control
+    long error = desiredPosition - motor.encoderCount;
+    motor.integral += error;
+    long derivative = error - motor.prevError;
+
+    double output = motor.Kp * error + motor.Ki * motor.integral + motor.Kd * derivative;
+    motor.prevError = error;
+
+    // Motor control
+    setMotor(motor, output);
+
+    // Check if settled
+    if (prevOutput == (int)output) {
+      for (int i = 0; i < 10; i++) {
+        setMotor(motor, output);
+      }
+      stopMotor(motor);
+      break;
+    }
+    prevOutput = (int)output;
+
+    // Debug output
+    if (count % 5 == 0) {
+      Serial.print("Target: ");
+      Serial.print(motor.encoderCount);
+      Serial.print(" | Error: ");
+      Serial.println(error);
+    }
+
+    delay(20);  // 50 Hz loop
+    count++;
+  }
+}
+
+// Move motor to target position
+void move2ToPosition(Motor &motor1, long targetPosition1, Motor &motor2, long targetPosition2) {
+  long desiredPosition1 = targetPosition1;
+  long desiredPosition2 = targetPosition2;
+
+  // Reset PID variables
+  motor1.prevError = 0;
+  motor1.integral = 0;
+  int prevOutput1 = 0;
+  motor2.prevError = 0;
+  motor2.integral = 0;
+  int prevOutput2 = 0;
+
+  int count = 0;
+
+  // Control loop - runs until position is settled
+  while (true) {
+    // PID control
+    long error1 = desiredPosition1 - motor1.encoderCount;
+    long error2 = desiredPosition2 - motor2.encoderCount;
+    motor1.integral += error1;
+    motor2.integral += error2;
+    long derivative1 = error1 - motor1.prevError;
+    long derivative2 = error2 - motor2.prevError;
+
+    double output1 = motor1.Kp * error1 + motor1.Ki * motor1.integral + motor1.Kd * derivative1;
+    double output2 = motor2.Kp * error2 + motor2.Ki * motor2.integral + motor2.Kd * derivative2;
+    motor1.prevError = error1;
+    motor2.prevError = error2;
+
+    // Motor control
+    setMotor(motor1, output1);
+    setMotor(motor2, output2);
+
+    // Check if settled
+    if ((prevOutput1 == (int)output1) && (prevOutput2 == (int)output2)) {
+      for (int i = 0; i < 10; i++) {
+        setMotor(motor1, output1);
+        setMotor(motor2, output2);
+      }
+      stopMotor(motor1);
+      stopMotor(motor2);
+      break;
+    }
+    prevOutput1 = (int)output1;
+    prevOutput2 = (int)output2;
+
+    // Debug output
+    if (count % 5 == 0) {
+      Serial.print("Target1: ");
+      Serial.print(desiredPosition1);
+      Serial.print(" | Error1: ");
+      Serial.print(error1);
+      Serial.print(" | Target2: ");
+      Serial.print(desiredPosition2);
+      Serial.print(" | Error2: ");
+      Serial.println(error2);
+    }
+
+    delay(10);  // 100 Hz loop
+    count++;
+  }
+}
+
+// Move motor to target position
+void move3ToPosition(long targetPosition1, long targetPosition2, long targetPosition3) {
+  long desiredPosition1 = targetPosition1;
+  long desiredPosition2 = targetPosition2;
+  long desiredPosition3 = targetPosition3;
+
+  // Reset PID variables
+  motor1.prevError = 0;
+  motor1.integral = 0;
+  int prevOutput1 = 0;
+  motor2.prevError = 0;
+  motor2.integral = 0;
+  int prevOutput2 = 0;
+  motor3.prevError = 0;
+  motor3.integral = 0;
+  int prevOutput3 = 0;
+
+  int count = 0;
+
+  // Control loop - runs until position is settled
+  while (true) {
+    // PID control
+    long error1 = desiredPosition1 - motor1.encoderCount;
+    long error2 = desiredPosition2 - motor2.encoderCount;
+    long error3 = desiredPosition3 - motor3.encoderCount;
+    motor1.integral += error1;
+    motor2.integral += error2;
+    motor3.integral += error3;
+    long derivative1 = error1 - motor1.prevError;
+    long derivative2 = error2 - motor2.prevError;
+    long derivative3 = error3 - motor3.prevError;
+
+    double output1 = motor1.Kp * error1 + motor1.Ki * motor1.integral + motor1.Kd * derivative1;
+    double output2 = motor2.Kp * error2 + motor2.Ki * motor2.integral + motor2.Kd * derivative2;
+    double output3 = motor3.Kp * error3 + motor3.Ki * motor3.integral + motor3.Kd * derivative3;
+    motor1.prevError = error1;
+    motor2.prevError = error2;
+    motor3.prevError = error3;
+
+    // Motor control
+    setMotor(motor1, output1);
+    setMotor(motor2, output2);
+    setMotor(motor3, output3);
+
+    // Check if settled
+    if ((prevOutput1 == (int)output1) && (prevOutput2 == (int)output2) && (prevOutput3 == (int)output3)) {
+      for (int i = 0; i < 10; i++) {
+        setMotor(motor1, output1);
+        setMotor(motor2, output2);
+        setMotor(motor3, output3);
+      }
+      stopMotor(motor1);
+      stopMotor(motor2);
+      stopMotor(motor3);
+      break;
+    }
+    prevOutput1 = (int)output1;
+    prevOutput2 = (int)output2;
+    prevOutput3 = (int)output3;
+
+    // Debug output
+    if (count % 5 == 0) {
+      Serial.print("Target1: ");
+      Serial.print(desiredPosition1);
+      Serial.print(" | Error1: ");
+      Serial.print(error1);
+      Serial.print(" | Target2: ");
+      Serial.print(desiredPosition2);
+      Serial.print(" | Error2: ");
+      Serial.print(error2);
+      Serial.print(" | Target3: ");
+      Serial.print(desiredPosition3);
+      Serial.print(" | Error3: ");
+      Serial.println(error3);
+    }
+
+    delay(5);  // 200 Hz loop
+    count++;
+  }
+}
+
+void setMotor(Motor &motor, double pwmValue) {
+  int duty = abs((int)pwmValue);
+  if (duty > 200) duty = 200; // Limit PWM
 
   if (pwmValue > 0) {
-    digitalWrite(pinAIN1, LOW);
-    digitalWrite(pinAIN2, HIGH);
+    digitalWrite(motor.pinAIN1, HIGH);
+    digitalWrite(motor.pinAIN2, LOW);
   } else if (pwmValue < 0) {
-    digitalWrite(pinAIN1, HIGH);
-    digitalWrite(pinAIN2, LOW);
+    digitalWrite(motor.pinAIN1, LOW);
+    digitalWrite(motor.pinAIN2, HIGH);
   } else {
-    digitalWrite(pinAIN1, LOW);
-    digitalWrite(pinAIN2, LOW);
+    digitalWrite(motor.pinAIN1, LOW);
+    digitalWrite(motor.pinAIN2, LOW);
   }
-  int duty = abs((int)pwmValue);
-  if (duty > 1023) duty = 200; // Limit PWM
-  if (duty < 60 && duty > 24) duty = 70;
-  analogWrite(pinPWMA, duty);
+
+  analogWrite(motor.pinPWMA, duty);
 }
 
-void setDualMotors(int pinAIN1, int pinAIN2, int pinPWMA, int pinBIN1, int pinBIN2, int pinPWMB, double pwmValueA, double pwmValueB) {
-
-  if (pwmValueA > 0) {
-    digitalWrite(pinAIN1, LOW);
-    digitalWrite(pinAIN2, HIGH);
-  } else if (pwmValueA < 0) {
-    digitalWrite(pinAIN1, HIGH);
-    digitalWrite(pinAIN2, LOW);
-  } else {
-    digitalWrite(pinAIN1, LOW);
-    digitalWrite(pinAIN2, LOW);
-  }
-
-  if (pwmValueB > 0) {
-    digitalWrite(pinBIN1, LOW);
-    digitalWrite(pinBIN2, HIGH);
-  } else if (pwmValueB < 0) {
-    digitalWrite(pinBIN1, HIGH);
-    digitalWrite(pinBIN2, LOW);
-  } else {
-    digitalWrite(pinBIN1, LOW);
-    digitalWrite(pinBIN2, LOW);
-  }
-
-  int dutyA = abs((int)pwmValueA);
-  int dutyB = abs((int)pwmValueB);
-  if (dutyA > 1023) dutyA = 200; // Limit PWM
-  if (dutyA < 60 && dutyA > 24) dutyA = 70;
-  if (dutyB > 1023) dutyB = 200; // Limit PWM
-  if (dutyB < 60 && dutyB > 24) dutyB = 70;
-
-  analogWrite(pinPWMA, dutyA);
-  analogWrite(pinPWMB, dutyB);
+void stopMotor(Motor &motor) {
+  digitalWrite(motor.pinAIN1, LOW);
+  digitalWrite(motor.pinAIN2, LOW);
+  analogWrite(motor.pinPWMA, 0);
 }
 
-void turnMotorsOff() {
-  digitalWrite(motor1.pinA, HIGH);
-  digitalWrite(motor1.pinB, HIGH);
-  analogWrite(motor1.pwm, 0);
-  digitalWrite(motor2.pinA, HIGH);
-  digitalWrite(motor2.pinB, HIGH);
-  analogWrite(motor2.pwm, 0);
-  digitalWrite(motor3.pinA, HIGH);
-  digitalWrite(motor3.pinB, HIGH);
-  analogWrite(motor3.pwm, 0);
-}
-
-void makeMotorZero() {
-  while (true) {
-    long error = motor1.encoderValue;
-    integral += error;
-    long derivative = error - prevError;
-
-    double output = Kpe * error + Kie * integral + Kde * derivative;
-    prevError = error;
-
-    if (abs(error) < 10) {
-      turnMotorsOff();
-      break;
-    }
-
-    // Motor control
-    setMotor(motor1.pinA, motor1.pinB, motor1.pwm, output);
-
-    // Debug
-    Serial.print("Target: ");
-    Serial.print(0);
-    Serial.print(" | Position: ");
-    Serial.print(motor1.encoderValue);
-    Serial.print(" | Error: ");
-    Serial.print(error);
-    Serial.print(" | Output: ");
-    Serial.println(output);
-
-    delay(20);  // 50 Hz loo
-  }
-  while (true) {
-    long error = motor2.encoderValue;
-    integral += error;
-    long derivative = error - prevError;
-
-    double output = Kpe * error + Kie * integral + Kde * derivative;
-    prevError = error;
-
-    if (abs(error) < 10) {
-      turnMotorsOff();
-      break;
-    }
-
-    // Motor control
-    setMotor(motor2.pinA, motor2.pinB, motor2.pwm, output);
-
-    // Debug
-    Serial.print("Target: ");
-    Serial.print(0);
-    Serial.print(" | Position: ");
-    Serial.print(motor2.encoderValue);
-    Serial.print(" | Error: ");
-    Serial.print(error);
-    Serial.print(" | Output: ");
-    Serial.println(output);
-
-    delay(20);  // 50 Hz loo
-  }
-  while (true) {
-    long error = motor3.encoderValue;
-    integral += error;
-    long derivative = error - prevError;
-
-    double output = Kpe * error + Kie * integral + Kde * derivative;
-    prevError = error;
-
-    if (abs(error) < 10) {
-      turnMotorsOff();
-      break;
-    }
-
-    // Motor control
-    setMotor(motor3.pinA, motor3.pinB, motor3.pwm, output);
-
-    // Debug
-    Serial.print("Target: ");
-    Serial.print(0);
-    Serial.print(" | Position: ");
-    Serial.print(motor3.encoderValue);
-    Serial.print(" | Error: ");
-    Serial.print(error);
-    Serial.print(" | Output: ");
-    Serial.println(output);
-
-    delay(20);  // 50 Hz loo
-  }
-}
-
-void updateEncoder(int motor, int channel, volatile long* encoderCount, int encoderPinA, int encoderPinB) {
+// Encoder update helper function
+void updateEncoder(int channel, volatile long* encoderCount, int encoderPinA, int encoderPinB) {
   if (channel == 0) {
     if (digitalRead(encoderPinA) == digitalRead(encoderPinB)) {
       (*encoderCount)--;
     } else {
       (*encoderCount)++;
     }
-  }
-  else {
+  } else {
     if (digitalRead(encoderPinA) == digitalRead(encoderPinB)) {
       (*encoderCount)++;
     } else {
@@ -167,26 +255,29 @@ void updateEncoder(int motor, int channel, volatile long* encoderCount, int enco
   }
 }
 
-// Wrapper ISRs for motor1
-void ISR_motor1_enc1() {
-  updateEncoder(0, 0, &motor1.encoderValue, motor1.enc1, motor1.enc2);
-}
-void ISR_motor1_enc2() {
-  updateEncoder(0, 1, &motor1.encoderValue, motor1.enc1, motor1.enc2);
+// ISR functions for Motor 1
+void updateEncoder1A() {
+  updateEncoder(0, &motor1.encoderCount, motor1.encoderPinA, motor1.encoderPinB);
 }
 
-// Wrapper ISRs for motor2
-void ISR_motor2_enc1() {
-  updateEncoder(1, 0, &motor2.encoderValue, motor2.enc1, motor2.enc2);
-}
-void ISR_motor2_enc2() {
-  updateEncoder(1, 1, &motor2.encoderValue, motor2.enc1, motor2.enc2);
+void updateEncoder1B() {
+  updateEncoder(1, &motor1.encoderCount, motor1.encoderPinA, motor1.encoderPinB);
 }
 
-// Wrapper ISRs for motor3
-void ISR_motor3_enc1() {
-  updateEncoder(2, 0, &motor3.encoderValue, motor3.enc1, motor3.enc2);
+// ISR functions for Motor 2
+void updateEncoder2A() {
+  updateEncoder(0, &motor2.encoderCount, motor2.encoderPinA, motor2.encoderPinB);
 }
-void ISR_motor3_enc2() {
-  updateEncoder(2, 1, &motor3.encoderValue, motor3.enc1, motor3.enc2);
+
+void updateEncoder2B() {
+  updateEncoder(1, &motor2.encoderCount, motor2.encoderPinA, motor2.encoderPinB);
+}
+
+// ISR functions for Motor 3
+void updateEncoder3A() {
+  updateEncoder(0, &motor3.encoderCount, motor3.encoderPinA, motor3.encoderPinB);
+}
+
+void updateEncoder3B() {
+  updateEncoder(1, &motor3.encoderCount, motor3.encoderPinA, motor3.encoderPinB);
 }

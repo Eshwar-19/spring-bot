@@ -22,29 +22,9 @@ void setupPheripherals()
   bno.setExtCrystalUse(true);
 
   //Motor and Encoder setup
-  pinMode(motor1.enc1, INPUT_PULLUP);
-  pinMode(motor1.enc2, INPUT_PULLUP);
-  pinMode(motor2.enc1, INPUT_PULLUP);
-  pinMode(motor2.enc2, INPUT_PULLUP);
-  pinMode(motor3.enc1, INPUT_PULLUP);
-  pinMode(motor3.enc2, INPUT_PULLUP);
-
-  attachInterrupt(digitalPinToInterrupt(motor1.enc1), ISR_motor1_enc1, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(motor1.enc2), ISR_motor1_enc2, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(motor2.enc1), ISR_motor2_enc1, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(motor2.enc2), ISR_motor2_enc2, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(motor3.enc1), ISR_motor3_enc1, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(motor3.enc2), ISR_motor3_enc2, CHANGE);
-
-  pinMode(motor1.pinA, OUTPUT);
-  pinMode(motor1.pinB, OUTPUT);
-  pinMode(motor1.pwm, OUTPUT);
-  pinMode(motor2.pinA, OUTPUT);
-  pinMode(motor2.pinB, OUTPUT);
-  pinMode(motor2.pwm, OUTPUT);
-  pinMode(motor3.pinA, OUTPUT);
-  pinMode(motor3.pinB, OUTPUT);
-  pinMode(motor3.pwm, OUTPUT);
+  initMotor(motor1);
+  initMotor(motor2);
+  initMotor(motor3);
 
   Serial.println("Setup pheripherals done");
   delay(2000);
