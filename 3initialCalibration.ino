@@ -1,5 +1,22 @@
 void initialCalibration() {
   setPretension();
+  AngleData angle = getAngle();
+  Serial.print("Current roll: ");
+  Serial.print(angle.roll);
+  Serial.print(" Current pitch: ");
+  Serial.println(angle.pitch);
+  if (angle.roll > 0) {
+    changeRoll(motor3);
+  }
+  else if (angle.roll < 0) {
+    changeRoll(motor2);
+  }
+  if (angle.pitch > 0) {
+    changePitch(motor1);
+  }
+  else if (angle.pitch < 0) {
+    changePitch(motor2, motor3);
+  }
 }
 
 void setPretension() {
@@ -54,8 +71,109 @@ beginning:
     Serial.print(scale.get_units());
     Serial.print(" ");
     Serial.println(prevValue);
-  } while (scale.get_units() <= prevValue-0.05);
+  } while (scale.get_units() <= prevValue - 0.05);
   stopMotor(motor);
   Serial.print(motor.motorName);
   Serial.println("tensioning end");
+}
+
+AngleData getAngle() {
+  imu::Vector<3> euler = bno.getVector(Adafruit_BNO055::VECTOR_EULER);
+
+  AngleData angle;
+  angle.roll = euler.z();   // side bend
+  angle.pitch = euler.y();  // forward bend
+
+  float bend_angle_rad = atan2(angle.pitch, angle.roll);
+  angle.bend_angle = bend_angle_rad * 180.0 / PI;
+  if (angle.bend_angle < 0) angle.bend_angle += 360.0;
+
+  angle.bend_magnitude = sqrt(angle.roll * angle.roll + angle.pitch * angle.pitch);
+
+  return angle;
+}
+
+void changeRoll(Motor &motor) {
+  if (motor.motorID == 2) Serial.println("Decreasing Roll");
+  else Serial.println("Increasing Roll");
+  bool initflag1 = true;
+  bool initflag2 = true;
+  AngleData angle = getAngle();
+  float currPitch = angle.pitch;
+  while (abs(angle.roll) > tolerance) {
+    if (initflag1) {
+      setMotor(motor, 200, 200);
+      delay(10);
+      initflag1 = false;
+    }
+    else {
+      setMotor(motor, 60, 60);
+      delay(10);
+    }
+    angle = getAngle();
+    Serial.print("Current roll: ");
+    Serial.println(angle.roll);
+  }
+  stopMotor(motor);
+  Serial.print("Current roll: ");
+  Serial.print(angle.roll);
+  Serial.print(" Current pitch: ");
+  Serial.println(angle.pitch);
+}
+
+void changePitch(Motor &motor2, Motor &motor3) {
+  Serial.println("Increasing Pitch");
+  bool initflag1 = true;
+  bool initflag2 = true;
+  AngleData angle = getAngle();
+  float currRoll= angle.roll;
+  while (abs(angle.pitch) > tolerance) {
+    if (initflag1) {
+      setMotor(motor2, 200, 200);
+      setMotor(motor3, 200, 200);
+      delay(10);
+      initflag1 = false;
+    }
+    else {
+      setMotor(motor2, 60, 60);
+      setMotor(motor3, 60, 60);
+      delay(10);
+    }
+    angle = getAngle();
+    Serial.print("Current roll: ");
+    Serial.println(angle.pitch);
+  }
+  stopMotor(motor2);
+  stopMotor(motor3);
+  Serial.print("Current roll: ");
+  Serial.print(angle.roll);
+  Serial.print(" Current pitch: ");
+  Serial.println(angle.pitch);
+}
+
+void changePitch(Motor &motor) {
+  Serial.println("Decreasing Pitch");
+  bool initflag1 = true;
+  bool initflag2 = true;
+  AngleData angle = getAngle();
+  float currRoll= angle.roll;
+  while (abs(angle.pitch) > tolerance) {
+    if (initflag1) {
+      setMotor(motor, 200, 200);
+      delay(10);
+      initflag1 = false;
+    }
+    else {
+      setMotor(motor, 60, 60);
+      delay(10);
+    }
+    angle = getAngle();
+    Serial.print("Current roll: ");
+    Serial.println(angle.pitch);
+  }
+  stopMotor(motor);
+  Serial.print("Current roll: ");
+  Serial.print(angle.roll);
+  Serial.print(" Current pitch: ");
+  Serial.println(angle.pitch);
 }

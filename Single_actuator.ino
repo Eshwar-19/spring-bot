@@ -40,6 +40,15 @@ struct loadCell {
   int loadValue;
 };
 
+struct AngleData {
+  float roll;
+  float pitch;
+  float bend_angle;
+  float bend_magnitude;
+};
+
+float tolerance = 0.5;
+
 // Define three motors
 Motor motor1("motor1", 1, 35, 34, 26, 27, 25);    // Motor 1
 Motor motor2("motor2", 2, 39, 36, 17, 23, 14);    // Motor 2
