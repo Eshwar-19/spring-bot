@@ -44,12 +44,12 @@ void moveToPosition(Motor &motor, long targetPosition) {
     motor.prevError = error;
 
     // Motor control
-    setMotor(motor, output);
+    setMotor(motor, output, 200);
 
     // Check if settled
     if (prevOutput == (int)output) {
       for (int i = 0; i < 10; i++) {
-        setMotor(motor, output);
+        setMotor(motor, output, 200);
       }
       stopMotor(motor);
       break;
@@ -100,14 +100,14 @@ void move2ToPosition(Motor &motor1, long targetPosition1, Motor &motor2, long ta
     motor2.prevError = error2;
 
     // Motor control
-    setMotor(motor1, output1);
-    setMotor(motor2, output2);
+    setMotor(motor1, output1, 200);
+    setMotor(motor2, output2, 200);
 
     // Check if settled
     if ((prevOutput1 == (int)output1) && (prevOutput2 == (int)output2)) {
       for (int i = 0; i < 10; i++) {
-        setMotor(motor1, output1);
-        setMotor(motor2, output2);
+        setMotor(motor1, output1, 200);
+        setMotor(motor2, output2, 200);
       }
       stopMotor(motor1);
       stopMotor(motor2);
@@ -173,16 +173,16 @@ void move3ToPosition(long targetPosition1, long targetPosition2, long targetPosi
     motor3.prevError = error3;
 
     // Motor control
-    setMotor(motor1, output1);
-    setMotor(motor2, output2);
-    setMotor(motor3, output3);
+    setMotor(motor1, output1, 200);
+    setMotor(motor2, output2, 200);
+    setMotor(motor3, output3, 200);
 
     // Check if settled
     if ((prevOutput1 == (int)output1) && (prevOutput2 == (int)output2) && (prevOutput3 == (int)output3)) {
       for (int i = 0; i < 10; i++) {
-        setMotor(motor1, output1);
-        setMotor(motor2, output2);
-        setMotor(motor3, output3);
+        setMotor(motor1, output1, 200);
+        setMotor(motor2, output2, 200);
+        setMotor(motor3, output3, 200);
       }
       stopMotor(motor1);
       stopMotor(motor2);
@@ -214,9 +214,9 @@ void move3ToPosition(long targetPosition1, long targetPosition2, long targetPosi
   }
 }
 
-void setMotor(Motor &motor, double pwmValue) {
+void setMotor(Motor &motor, double pwmValue, int maxDuty) {
   int duty = abs((int)pwmValue);
-  if (duty > 200) duty = 200; // Limit PWM
+  if (duty > maxDuty) duty = maxDuty; // Limit PWM
 
   if (pwmValue > 0) {
     digitalWrite(motor.pinAIN1, HIGH);

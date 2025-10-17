@@ -6,6 +6,8 @@
 
 // Motor structure
 struct Motor {
+  const char* motorName;
+  int motorID;
   int encoderPinA;
   int encoderPinB;
   volatile long encoderCount;
@@ -19,8 +21,9 @@ struct Motor {
   double integral;
 
   // Constructor for easy initialization
-  Motor(int encA, int encB, int ain1, int ain2, int pwma, double kp = 2.0, double ki = 0.0, double kd = 0.1)
-    : encoderPinA(encA), encoderPinB(encB), encoderCount(0),
+  Motor(const char* motorName, int motorID, int encA, int encB, int ain1, int ain2, int pwma, double kp = 2.0, double ki = 0.0, double kd = 0.1)
+    : motorName(motorName), motorID(motorID),
+      encoderPinA(encA), encoderPinB(encB), encoderCount(0),
       pinAIN1(ain1), pinAIN2(ain2), pinPWMA(pwma),
       Kp(kp), Ki(ki), Kd(kd), prevError(0), integral(0) {}
 };
@@ -38,9 +41,9 @@ struct loadCell {
 };
 
 // Define three motors
-Motor motor1(35, 34, 26, 27, 25);    // Motor 1
-Motor motor2(39, 36, 17, 23, 14);    // Motor 2
-Motor motor3(4, 16, 18, 19, 33);    // Motor 3
+Motor motor1("motor1", 1, 35, 34, 26, 27, 25);    // Motor 1
+Motor motor2("motor2", 2, 39, 36, 17, 23, 14);    // Motor 2
+Motor motor3("motor3", 3, 4, 16, 18, 19, 33);    // Motor 3
 loadCell loadCell1, loadCell2, loadCell3;
 Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28);
 HX711 scale1, scale2, scale3;
@@ -54,5 +57,5 @@ void setup() {
 }
 
 void loop() {
- 
+
 }
