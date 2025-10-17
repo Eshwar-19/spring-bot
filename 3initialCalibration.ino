@@ -1,4 +1,8 @@
 void initialCalibration() {
+  setPretension();
+}
+
+void setPretension() {
   releaseTension(motor1, scale1);
   scale1.tare();
   delay(1000);
@@ -11,7 +15,16 @@ void initialCalibration() {
   moveToPositionLC(motor1, 2);
   moveToPositionLC(motor2, 2);
   moveToPositionLC(motor3, 2);
-  Serial.println("Initial Calibration Start");
+  Serial.println("Pretensioning done");
+  Serial.print("Reading1: ");
+  Serial.print(scale1.get_units() * 20, 1); //scale.get_units() returns a float
+  Serial.print(" g | ");
+  Serial.print("Reading2: ");
+  Serial.print(scale2.get_units() * 20, 1); //scale.get_units() returns a float
+  Serial.print(" g | ");
+  Serial.print("Reading3: ");
+  Serial.print(scale3.get_units() * 20, 1); //scale.get_units() returns a float
+  Serial.println(" g");
 }
 
 void releaseTension(Motor &motor, HX711 &scale) {
@@ -41,7 +54,7 @@ beginning:
     Serial.print(scale.get_units());
     Serial.print(" ");
     Serial.println(prevValue);
-  } while (scale.get_units() <= prevValue);
+  } while (scale.get_units() <= prevValue-0.05);
   stopMotor(motor);
   Serial.print(motor.motorName);
   Serial.println("tensioning end");
