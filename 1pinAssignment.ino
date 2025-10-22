@@ -11,5 +11,5 @@ void pinAssignment() {
   loadCell3.DOUT = 32;
 
   Serial.println("Pin assignment done");
-  delay(2000);
+  delay(100);
 }

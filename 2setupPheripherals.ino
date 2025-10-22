@@ -27,5 +27,5 @@ void setupPheripherals()
   initMotor(motor3);
 
   Serial.println("Setup pheripherals done");
-  delay(2000);
+  delay(1000);
 }

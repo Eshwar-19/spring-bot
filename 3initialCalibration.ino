@@ -98,6 +98,7 @@ void changeRoll(Motor &motor) {
   else Serial.println("Decreasing Roll");
   bool initflag1 = true;
   bool initflag2 = true;
+  bool compensated = false;
   AngleData angle = getAngle();
   float currPitch = angle.pitch;
   while (abs(angle.roll) > tolerance) {
@@ -110,21 +111,24 @@ void changeRoll(Motor &motor) {
       setMotor(motor, 60, 60);
       delay(10);
     }
-    if (abs(angle.pitch - currPitch) > tolerance) {
+    if (angle.pitch - currPitch > tolerance) {
       Serial.println("Compensating");
+      compensated = true;
       if (initflag2) {
         setMotor(motor1, 200, 200);
-        delay(30);
+        delay(10);
         initflag2 = false;
       }
       else {
         setMotor(motor1, 60, 60);
-        delay(30);
+        delay(5);
       }
     }
-    else {
+    else if (compensated) {
+      Serial.println("Stop Compensating");
       stopMotor(motor1);
       initflag2 = true;
+      compensated = false;
     }
     angle = getAngle();
     Serial.print("Current roll: ");
@@ -143,6 +147,11 @@ void changePitch(Motor &motor2, Motor &motor3) {
   Serial.println("Increasing Pitch");
   bool initflag1 = true;
   bool initflag2 = true;
+  int motor2Pwm = 80;
+  int motor3Pwm = 80;
+  int pwm2Increment = 0;
+  int pwm3Increment = 0;
+  bool compensated = false;
   AngleData angle = getAngle();
   float currRoll = angle.roll;
   while (abs(angle.pitch) > tolerance) {
@@ -153,9 +162,29 @@ void changePitch(Motor &motor2, Motor &motor3) {
       initflag1 = false;
     }
     else {
-      setMotor(motor2, 80, 80);
-      setMotor(motor3, 80, 80);
+      setMotor(motor2, motor2Pwm, motor2Pwm);
+      setMotor(motor3, motor3Pwm, motor3Pwm);
       delay(10);
+    }
+    if (abs(angle.roll - currRoll) > tolerance) {
+      if (angle.roll > currRoll) {
+        Serial.println("Compensating");
+        compensated = true;
+        pwm3Increment += 5;
+        motor3Pwm += pwm3Increment;
+      }
+      else if (angle.roll < currRoll) {
+        Serial.println("Compensating");
+        compensated = true;
+        pwm2Increment += 5;
+        motor2Pwm += pwm2Increment;
+      }
+    }
+    else if (compensated) {
+      Serial.println("Stop Compensating");
+      motor2Pwm -= pwm2Increment;
+      motor3Pwm -= pwm3Increment;
+      compensated = false;
     }
     angle = getAngle();
     Serial.print("Current roll: ");
