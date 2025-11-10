@@ -32,6 +32,7 @@ void moveToPosition(Motor &motor, long targetPosition) {
   int prevOutput = 0;
 
   int count = 0;
+  long staticError = 0;
 
   // Control loop - runs until position is settled
   while (true) {
@@ -57,16 +58,21 @@ void moveToPosition(Motor &motor, long targetPosition) {
     prevOutput = (int)output;
 
     // Debug output
-    if (count % 5 == 0) {
-      Serial.print("Target: ");
-      Serial.print(motor.encoderCount);
-      Serial.print(" | Error: ");
-      Serial.println(error);
-    }
+    //    if (count % 5 == 0) {
+    //      Serial.print("Target: ");
+    //      Serial.print(motor.encoderCount);
+    //      Serial.print(" | Error: ");
+    //      Serial.println(error);
+    //    }
 
     delay(20);  // 50 Hz loop
     count++;
+    staticError = error;
   }
+  Serial.print(750-staticError);
+  Serial.print(";");
+  Serial.print(2*3.1415*7*(750-staticError)/4741);
+  Serial.print(";");
 }
 
 // Move motor to target position

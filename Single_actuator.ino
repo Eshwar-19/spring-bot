@@ -59,17 +59,33 @@ HX711 scale1, scale2, scale3;
 
 void setup() {
   Serial.begin(115200);
-  Serial.println("In Setup");
   pinAssignment();
   setupPheripherals();
   initialCalibration();
+  delay(2000);
+  AngleData angle = getAngle();
+  Serial.print(angle.roll);
+  Serial.print(";");
+  Serial.print(angle.pitch);
+  Serial.print(";");
+  Serial.print(scale1.get_units() * 20, 1);
+  Serial.print(";");
+  delay(2000);
+  move3ToPosition(motor1.encoderCount + 750,motor2.encoderCount + 750,motor3.encoderCount + 750);
+  delay(2000);
+  angle = getAngle();
+  Serial.print(angle.roll);
+  Serial.print(";");
+  Serial.print(angle.pitch);
+  Serial.print(";");
+  Serial.println(scale1.get_units() * 20, 1);
 }
 
 void loop() {
-  AngleData angle = getAngle();
-  Serial.print("Current roll: ");
-  Serial.print(angle.roll);
-  Serial.print(" Current pitch: ");
-  Serial.println(angle.pitch);
-  delay(1000);
+  //  AngleData angle = getAngle();
+  //  Serial.print("Current roll: ");
+  //  Serial.print(angle.roll);
+  //  Serial.print(" Current pitch: ");
+  //  Serial.println(angle.pitch);
+  //  delay(3000);
 }

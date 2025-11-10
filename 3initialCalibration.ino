@@ -1,25 +1,32 @@
 void initialCalibration() {
   setPretension();
+  makeInitialZero();
+}
+
+void makeInitialZero() {
   AngleData angle = getAngle();
   Serial.print("Current roll: ");
   Serial.print(angle.roll);
   Serial.print(" Current pitch: ");
   Serial.println(angle.pitch);
   if (angle.roll > 0) {
-    changeRoll(motor3);
+    changeRoll(motor3, 0);
   }
   else if (angle.roll < 0) {
-    changeRoll(motor2);
+    changeRoll(motor2, 0);
   }
   if (angle.pitch > 0) {
-    changePitch(motor1);
+    changePitch(motor1, 0);
   }
   else if (angle.pitch < 0) {
-    changePitch(motor2, motor3);
+    changePitch(motor2, motor3, 0);
   }
 }
 
 void setPretension() {
+  moveToPositionLC(motor1, 1);
+  moveToPositionLC(motor2, 1);
+  moveToPositionLC(motor3, 1);
   releaseTension(motor1, scale1);
   scale1.tare();
   delay(1000);
@@ -29,9 +36,9 @@ void setPretension() {
   releaseTension(motor3, scale3);
   scale3.tare();
   delay(1000);
-  moveToPositionLC(motor1, 2);
-  moveToPositionLC(motor2, 2);
-  moveToPositionLC(motor3, 2);
+  //  moveToPositionLC(motor1, 1);
+  //  moveToPositionLC(motor2, 1);
+  //  moveToPositionLC(motor3, 1);
   Serial.println("Pretensioning done");
   Serial.print("Reading1: ");
   Serial.print(scale1.get_units() * 20, 1); //scale.get_units() returns a float
@@ -93,7 +100,7 @@ AngleData getAngle() {
   return angle;
 }
 
-void changeRoll(Motor &motor) {
+void changeRoll(Motor &motor, float target) {
   if (motor.motorID == 2) Serial.println("Increasing Roll");
   else Serial.println("Decreasing Roll");
   bool initflag1 = true;
@@ -101,7 +108,7 @@ void changeRoll(Motor &motor) {
   bool compensated = false;
   AngleData angle = getAngle();
   float currPitch = angle.pitch;
-  while (abs(angle.roll) > tolerance) {
+  while (abs(target - angle.roll) > tolerance) {
     if (initflag1) {
       setMotor(motor, 200, 200);
       delay(10);
@@ -143,7 +150,7 @@ void changeRoll(Motor &motor) {
   Serial.println(angle.pitch);
 }
 
-void changePitch(Motor &motor2, Motor &motor3) {
+void changePitch(Motor &motor2, Motor &motor3, float target) {
   Serial.println("Increasing Pitch");
   bool initflag1 = true;
   bool initflag2 = true;
@@ -154,7 +161,7 @@ void changePitch(Motor &motor2, Motor &motor3) {
   bool compensated = false;
   AngleData angle = getAngle();
   float currRoll = angle.roll;
-  while (abs(angle.pitch) > tolerance) {
+  while (abs(target - angle.pitch) > tolerance) {
     if (initflag1) {
       setMotor(motor2, 200, 200);
       setMotor(motor3, 200, 200);
@@ -170,20 +177,24 @@ void changePitch(Motor &motor2, Motor &motor3) {
       if (angle.roll > currRoll) {
         Serial.println("Compensating");
         compensated = true;
-        pwm3Increment += 5;
-        motor3Pwm += pwm3Increment;
+        pwm2Increment -= 2;
+        motor2Pwm += pwm2Increment;
+        if (motor2Pwm < 80) motor2Pwm = 80;
+        Serial.println(motor2Pwm);
       }
       else if (angle.roll < currRoll) {
         Serial.println("Compensating");
         compensated = true;
-        pwm2Increment += 5;
-        motor2Pwm += pwm2Increment;
+        pwm3Increment -= 2;
+        motor3Pwm += pwm3Increment;
+        if (motor3Pwm < 80) motor3Pwm = 80;
+        Serial.println(motor3Pwm);
       }
     }
     else if (compensated) {
       Serial.println("Stop Compensating");
-      motor2Pwm -= pwm2Increment;
-      motor3Pwm -= pwm3Increment;
+      motor2Pwm += pwm2Increment;
+      motor3Pwm += pwm3Increment;
       compensated = false;
     }
     angle = getAngle();
@@ -200,13 +211,13 @@ void changePitch(Motor &motor2, Motor &motor3) {
   Serial.println(angle.pitch);
 }
 
-void changePitch(Motor &motor) {
+void changePitch(Motor &motor, float target) {
   Serial.println("Decreasing Pitch");
   bool initflag1 = true;
   bool initflag2 = true;
   AngleData angle = getAngle();
   float currRoll = angle.roll;
-  while (abs(angle.pitch) > tolerance) {
+  while (abs(target - angle.pitch) > tolerance) {
     if (initflag1) {
       setMotor(motor, 200, 200);
       delay(10);
